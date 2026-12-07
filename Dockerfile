@@ -1,8 +1,8 @@
 # The requirements and the wheel are the same on every platform: build them once,
 # on the build host, with the versions and hashes from uv.lock.
-FROM --platform=$BUILDPLATFORM docker.io/astral/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
+FROM --platform=$BUILDPLATFORM docker.io/astral/uv:0.13.9 AS uv
 
-FROM --platform=$BUILDPLATFORM python:3.14.9-alpine@sha256:dbeb11d16bb95c3a7e3c25c842cb9f20cbc8c18f8be0461a4a0dcc861ad386a0 AS build
+FROM --platform=$BUILDPLATFORM python:3.14.9-alpine AS build
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 
@@ -14,7 +14,7 @@ RUN uv export --frozen --no-dev --no-emit-project --format requirements.txt \
     uv build --wheel
 
 # Build the actual runner
-FROM python:3.14.9-alpine@sha256:dbeb11d16bb95c3a7e3c25c842cb9f20cbc8c18f8be0461a4a0dcc861ad386a0
+FROM python:3.14.9-alpine
 
 LABEL Name=fritz_logextractor
 ENV PIP_NO_CACHE_DIR="true" \
