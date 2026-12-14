@@ -78,7 +78,7 @@ def _read_config_from_env() -> dict[str, Any]:
     return {**_from_env(_ENV_KEYS), "devices": [_from_env(_ENV_DEVICE_KEYS)]}
 
 
-def _checked_mapping(config: object, cls: type, where: str) -> dict[str, Any]:
+def _checked_mapping(config: object, cls: type[attrs.AttrsInstance], where: str) -> dict[str, Any]:
     """``config`` if it is a mapping of keys ``cls`` has: a typo would go unnoticed."""
     if not isinstance(config, dict):
         msg = f"{where}: expected a mapping of keys to values, got {type(config).__name__}"
@@ -128,12 +128,12 @@ class DeviceConfig:
     )
     use_tls: bool = field(default=False, converter=converters.to_bool)
 
-    @password.validator  # ty: ignore[missing-attribute]
+    @password.validator
     def check_password(self, _: attrs.Attribute, value: str | None) -> None:
         if value is not None:
             _check_password_length(value)
 
-    @password_file.validator  # ty: ignore[missing-attribute]
+    @password_file.validator
     def check_password_file(self, _: attrs.Attribute, value: str | None) -> None:
         if value is not None and not Path(value).is_file():
             msg = "Password file does not exist."
@@ -180,7 +180,7 @@ class ExtractorConfig:
     )
     metrics_address: str = field(default=DEFAULT_METRICS_ADDRESS, validator=validators.min_len(1))
 
-    @devices.validator  # ty: ignore[missing-attribute]
+    @devices.validator
     def check_devices(self, _: attrs.Attribute, value: list[DeviceConfig]) -> None:
         if not value:
             msg = "No devices found in config."
